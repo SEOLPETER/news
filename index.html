@@ -720,29 +720,36 @@ async function loadAll(){
   document.getElementById("listCol").innerHTML=sklHtml();
   document.getElementById("newsSection").style.display="block";
 
-  // CNBC API (Vercel 배포 시 작동)
+  // ═══ SERVER API FUNCTIONS ═══
 async function fetchCNBC(){
   try{
-    const r=await fetch('/api/cnbc',{signal:new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),15000))});
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),15000);
+    const r=await fetch('/api/cnbc',{signal:ctrl.signal});
+    clearTimeout(timer);
     if(!r.ok)return[];
     const d=await r.json();
     return d.articles||[];
-  }catch{return[];}
+  }catch(e){console.warn('CNBC API:',e.message);return[];}
 }
 
-// YouTube API (Vercel 배포 시 작동)
 async function fetchYtServer(handle){
   try{
     const r=await fetch('/api/youtube?handle='+handle);
     if(!r.ok)return null;
-    return await r.json();
-  }catch{return null;}
+    const d=await r.json();
+    return d;
+  }catch(e){console.warn('YT API:',e.message);return null;}
 }
 
-// 1. HN Algolia 금융 검색 (CNBC·Bloomberg·Reuters 기사 위주)
-  let hnFinArts=[];
-  try{hnFinArts=await fetchHNFinance();setP(30);setPulse("L",`HN 금융 ${hnFinArts.length}건 · Guardian 수집 중...`);}
-  catch(e){console.warn("HN Algolia:",e.message);}
+// CNBC API + HN Algolia 병렬 수집
+  let cnbcArts=[], hnFinArts=[];
+  try{
+    const [cr,hr]=await Promise.allSettled([fetchCNBC(),fetchHNFinance()]);
+    cnbcArts=(cr.status==="fulfilled"?cr.value:[])||[];
+    hnFinArts=(hr.status==="fulfilled"?hr.value:[])||[];
+    setP(30); setPulse("L",`CNBC ${cnbcArts.length}건 · HN ${hnFinArts.length}건 · Guardian 수집 중...`);
+  }catch(e){console.warn("fetch error:",e.message);}
 
   // 2. Guardian 비즈니스/경제 섹션
   let gArts=[];
