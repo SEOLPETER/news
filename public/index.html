@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>뉴스 브리핑</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5f0;--bg2:#fff;--bg3:#edeae2;--bg4:#e3dfd5;
+  --tx:#0a0a0f;--tx2:#3a3830;--tx3:#8a8578;
+  --bd:rgba(0,0,0,.09);--bd2:rgba(0,0,0,.16);
+  --lk:#1a3d7c;--acc:#c84b0f;--r:10px;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --sab:env(safe-area-inset-bottom,0px);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f0e0b;--bg2:#1c1a14;--bg3:#252118;--bg4:#2c2920;
+  --tx:#f0ece2;--tx2:#c8c0aa;--tx3:#6b6558;
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.15);
+  --lk:#7eb0f5;--acc:#e06020;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--lk);text-decoration:none}
+.mast{padding:18px 16px 12px;border-bottom:2.5px solid var(--tx);max-width:700px;margin:0 auto}
+.mast-k{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.mast-t{font-family:var(--serif);font-size:clamp(26px,5vw,36px);line-height:1}
+.mast-s{font-size:11px;color:var(--tx3);margin-top:5px}
+.mast-d{font-size:11px;color:var(--tx3);margin-top:2px}
+.nav{background:var(--bg);border-bottom:1px solid var(--bd2);position:sticky;top:0;z-index:200}
+.nav-r{display:flex;max-width:700px;margin:0 auto;padding:0 16px}
+.ntb{padding:10px 16px 9px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--sans)}
+.ntb.on{color:var(--tx);border-bottom-color:var(--tx)}
+.chips-bar{background:var(--bg);border-bottom:1px solid var(--bd)}
+.chips-r{display:flex;overflow-x:auto;scrollbar-width:none;padding:7px 0 6px 16px;gap:6px;max-width:700px;margin:0 auto}
+.chips-r::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--bd2);border-radius:20px;background:none;color:var(--tx3);font-family:var(--sans);white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.chip .n{font-size:9px;opacity:.7}
+.sb-wrap{max-width:700px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--bd)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
+.dot.L{animation:pulse .9s infinite;background:#f59e0b}.dot.E{background:#ef4444}
+.sb-txt{font-size:11px;color:var(--tx3)}
+.rfb{font-size:11px;color:var(--lk);border:1px solid var(--bd2);background:none;padding:4px 12px;border-radius:20px;cursor:pointer;font-family:var(--sans)}
+.pbar{height:2px;background:var(--bd);overflow:hidden}
+.pfill{height:2px;background:var(--lk);transition:width .4s;width:0}
+.ng{max-width:700px;margin:0 auto}
+@media(min-width:700px){
+  .ng{max-width:1100px;display:grid;grid-template-columns:340px 1fr;gap:0}
+  .lc{border-right:1px solid var(--bd2);height:calc(100vh - 108px);overflow-y:auto;padding:0 16px 40px}
+  .dc{height:calc(100vh - 108px);overflow-y:auto;padding:16px 24px 40px;position:sticky;top:0}
+}
+@media(max-width:699px){.lc{padding:0 16px}.dc{display:none}}
+@keyframes fup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.art{padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer;animation:fup .2s ease both}
+.art:active{background:var(--bg3)}
+.art.sel .at{color:var(--acc)}
+@media(min-width:700px){.art.sel{border-left:2px solid var(--acc);padding-left:8px;margin-left:-10px}}
+.art-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.at{font-size:13px;font-weight:500;line-height:1.4;color:var(--tx)}
+.ao{font-size:11px;color:var(--tx3);margin-top:2px;font-style:italic}
+.pill{font-size:9px;font-weight:700;letter-spacing:.4px;padding:2px 6px;border-radius:2px;color:#fff;text-transform:uppercase}
+.bdg{font-size:8px;font-weight:700;padding:2px 5px;border-radius:3px;color:#fff;letter-spacing:.3px}
+.b-L{background:#1e3a8a}.b-CL{background:#3b82f6}.b-C{background:#52525b}.b-CR{background:#c2410c}.b-R{background:#7f1d1d}.b-U{background:#71717a}
+.ts{font-size:10px;color:var(--tx3)}.star{font-size:9px;color:var(--acc);font-weight:700}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;color:var(--tx3);font-size:13px;text-align:center;gap:8px}
+.ph-ic{font-size:36px;opacity:.4}
+.dt{font-family:var(--serif);font-size:clamp(17px,2.5vw,22px);line-height:1.25;margin:6px 0 4px}
+.do{font-size:11px;color:var(--tx3);font-style:italic;margin-bottom:12px}
+.ds{font-size:13px;line-height:1.7;color:var(--tx3);margin-bottom:14px;padding:10px 12px;background:var(--bg3);border-left:2.5px solid var(--bd2);border-radius:0 6px 6px 0}
+.dm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dl{display:flex;gap:12px;margin-bottom:16px;font-size:12px}
+.xbox{border:1px solid var(--bd2);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.xbox-hd{padding:8px 12px;background:var(--bg3);border-bottom:1px solid var(--bd);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--tx3)}
+.xrow{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;border-bottom:1px solid var(--bd)}
+.xrow:last-child{border-bottom:none}
+.xtxt{flex:1;min-width:0}.xtit{font-size:12px;line-height:1.4;color:var(--tx)}.xsrc{font-size:10px;color:var(--tx3);margin-top:2px}
+.cbox{background:linear-gradient(135deg,rgba(26,61,124,.05),rgba(26,61,124,.02));border:1px solid rgba(26,61,124,.18);border-radius:var(--r);padding:14px}
+.cbox-hd{display:flex;align-items:center;gap:7px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(26,61,124,.1)}
+.cbox-lbl{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--lk)}
+.cbox-body{font-size:13px;line-height:1.8;color:var(--tx2)}
+.cbox-body strong{font-weight:600;color:var(--tx)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp{width:13px;height:13px;border:2px solid var(--bd2);border-top-color:var(--lk);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.spr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx3)}
+.cerr{font-size:12px;padding:10px;border-radius:7px;line-height:1.7}
+.cerr.red{color:#dc2626;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.15)}
+.cerr.ora{color:#b45309;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2)}
+.cerr.gray{color:var(--tx3);background:var(--bg3)}
+@media(max-width:699px){
+  .mob-ov{position:fixed;inset:0;background:var(--bg);z-index:300;overflow-y:auto;transform:translateX(105%);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+  .mob-ov.open{transform:none}
+  .mob-in{padding:0 16px calc(80px + var(--sab))}
+  .mob-back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--tx3);cursor:pointer;padding:14px 0;border-bottom:1px solid var(--bd);margin-bottom:14px}
+}
+@media(min-width:700px){.mob-ov{display:none}}
+.yt-sec{max-width:700px;margin:0 auto;padding:16px}
+.yt-card{border:1px solid var(--bd2);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.yt-ch-hd{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg3);border-bottom:1px solid var(--bd)}
+.yt-ico{width:32px;height:32px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex-shrink:0}
+.yt-cn{font-size:13px;font-weight:600}.yt-cs{font-size:11px;color:var(--tx3);margin-top:1px}
+.yt-vid{padding:14px}.yt-vid+.yt-vid{border-top:1px solid var(--bd)}
+.yt-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:600px){.yt-3{grid-template-columns:1fr}}
+.yt-col{background:var(--bg3);border-radius:8px;padding:11px}
+.yt-ch{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--bd2)}
+.ytc1{color:#cc0000}.ytc2{color:#1a3d7c}.ytc3{color:#16a34a}
+.yt-thumb{width:100%;border-radius:5px;margin-bottom:8px;background:var(--bg4);display:block}
+.yt-vt{font-size:12px;font-weight:600;line-height:1.35;margin-bottom:5px}
+.yt-vt a{color:var(--tx)}
+.yt-vm{font-size:10px;color:var(--tx3);margin-bottom:8px}
+.yt-txt{font-size:12px;color:var(--tx2);line-height:1.6}
+.yt-novid{padding:14px;text-align:center;font-size:12px;color:var(--tx3)}
+.yt-sbtn{display:block;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600;text-align:center;border:1px solid var(--bd2);color:var(--tx3);margin-bottom:6px}
+.yt-sbtn.g{background:rgba(26,61,124,.07);color:var(--lk);border-color:rgba(26,61,124,.2)}
+.yt-sbtn.r{background:rgba(255,69,0,.07);color:#e63000;border-color:rgba(255,69,0,.2)}
+.yt-sbtn.x{background:rgba(29,155,240,.07);color:#1d9bf0;border-color:rgba(29,155,240,.2)}
+.nb{font-size:9px;font-weight:800;background:#e00;color:#fff;padding:1px 5px;border-radius:3px;margin-left:4px}
+.api-wrap{max-width:700px;margin:0 auto;border-top:1px solid var(--bd);padding:14px 16px}
+.api-lbl{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:8px}
+.api-row{display:flex;gap:8px}
+.api-inp{flex:1;padding:10px 12px;border:1px solid var(--bd2);border-radius:8px;font-family:var(--sans);font-size:13px;background:var(--bg2);color:var(--tx);min-width:0}
+.api-inp:focus{outline:none;border-color:var(--lk)}
+.api-btn{padding:10px 16px;background:var(--tx);color:var(--bg);border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--sans);white-space:nowrap}
+.api-hint{font-size:11px;color:var(--tx3);margin-top:7px;line-height:1.6}
+.api-ok{font-size:11px;font-weight:600;margin-top:5px}
+.price-bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--bd);max-width:700px;margin:0 auto}
+.pb2{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--bg2)}
+.pn{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3)}
+.pv{font-size:13px;font-weight:600}
+.pc{font-size:10px;font-weight:700;padding:2px 5px;border-radius:3px}
+.pup{color:#16a34a;background:rgba(22,163,74,.1)}.pdn{color:#dc2626;background:rgba(220,38,38,.1)}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.sk{background:linear-gradient(90deg,var(--bg3) 25%,var(--bd) 50%,var(--bg3) 75%);background-size:800px;animation:shimmer 1.6s infinite;border-radius:3px;display:block}
+.footer{text-align:center;padding:18px 16px calc(18px + var(--sab));font-size:11px;color:var(--tx3);border-top:1px solid var(--bd)}
+.ftag{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:3px 10px;border:1px solid var(--bd2);border-radius:20px;display:inline-block;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="mast">
+  <div class="mast-k">Daily Market Intelligence</div>
+  <div class="mast-t">뉴스 브리핑</div>
+  <div class="mast-s">CNBC · Bloomberg · Reuters 중심 · Ground.news 방식 바이어스 분류</div>
+  <div class="mast-d" id="mdate"></div>
+</div>
+
+<div class="nav">
+  <div class="nav-r">
+    <button class="ntb on" id="tb-news" onclick="switchTab('news')">📰 뉴스 분석</button>
+    <button class="ntb" id="tb-yt" onclick="switchTab('yt')">📺 YouTube 분석</button>
+  </div>
+</div>
+
+<div class="chips-bar" id="chipsBar" style="display:none">
+  <div class="chips-r" id="chipsEl"></div>
+</div>
+
+<div id="sbWrap" style="display:none">
+  <div class="sb-wrap">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="dot L" id="dot"></div>
+      <span class="sb-txt" id="stxt">수집 중...</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:11px;color:var(--tx3)" id="cdtxt"></span>
+      <button class="rfb" onclick="reloadAll()">↻</button>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+</div>
+
+<div id="newsSection" style="display:none">
+  <div class="ng">
+    <div class="lc" id="listCol"></div>
+    <div class="dc" id="detailCol">
+      <div class="ph"><div class="ph-ic">📰</div>기사를 클릭하면<br>분석이 표시됩니다</div>
+    </div>
+  </div>
+</div>
+
+<div class="mob-ov" id="mobOv">
+  <div class="mob-in" id="mobIn">
+    <div class="mob-back" onclick="closeMob()">‹ 목록으로</div>
+  </div>
+</div>
+
+<div id="ytSection" style="display:none">
+  <div class="yt-sec" id="ytContent">
+    <div class="spr" style="justify-content:center;padding:30px"><div class="sp"></div>YouTube 채널 분석 중...</div>
+  </div>
+</div>
+
+<div class="api-wrap">
+  <div class="api-lbl">🆓 Google Gemini API 키 <span style="font-weight:400;font-size:10px;letter-spacing:0">(완전 무료 · 신용카드 불필요 · 추천)</span></div>
+  <div class="api-row">
+    <input class="api-inp" type="password" id="geminiInp" placeholder="AIzaSy..." autocomplete="off"/>
+    <button class="api-btn" onclick="saveGeminiKey()">저장</button>
+  </div>
+  <div class="api-hint">발급: <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> (구글 계정 로그인 → Create API key) · <span style="color:#16a34a;font-weight:600">1,500회/일 무료</span></div>
+  <div class="api-ok" id="geminiOk"></div>
+  <div style="height:10px"></div>
+  <div class="api-lbl">🔑 Claude API 키 <span style="font-weight:400;font-size:10px;letter-spacing:0">(선택 · Gemini 없을 때 사용)</span></div>
+  <div class="api-row">
+    <input class="api-inp" type="password" id="claudeInp" placeholder="sk-ant-api03-..." autocomplete="off"/>
+    <button class="api-btn" onclick="saveClaudeKey()">저장</button>
+  </div>
+  <div class="api-hint">발급: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>
+  <div class="api-ok" id="claudeOk"></div>
+</div>
+
+<div class="price-bar" id="priceBar">
+  <div class="pb2"><span class="pn">BTC</span><span class="pv" style="color:var(--tx3)">···</span></div>
+  <div class="pb2"><span class="pn">ETH</span><span class="pv" style="color:var(--tx3)">···</span></div>
+</div>
+
+<div class="footer">
+  <div class="ftag">서버 불필요 · CNBC 직접 수집</div><br>
+  CNBC · HN Algolia · Guardian · YouTube · CoinGecko · Gemini
+</div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════
+   1. 데이터 상수
+════════════════════════════════════ */
+const BIAS={
+  "theguardian.com":"CL","nytimes.com":"CL","msnbc.com":"L","huffpost.com":"L","vox.com":"CL",
+  "axios.com":"C","apnews.com":"C","reuters.com":"C","bloomberg.com":"C","bbc.com":"C","bbc.co.uk":"C",
+  "aljazeera.com":"C","cnbc.com":"C","politico.com":"C","thehill.com":"C","marketwatch.com":"C",
+  "wsj.com":"CR","ft.com":"CR","economist.com":"CR","forbes.com":"CR","barrons.com":"CR",
+  "foxnews.com":"R","nypost.com":"R","breitbart.com":"R",
+  "washingtonpost.com":"CL","nbcnews.com":"CL","cnn.com":"CL","npr.org":"CL",
+  "techcrunch.com":"CL","wired.com":"CL","theverge.com":"CL","businessinsider.com":"CL",
+};
+const BL={L:"좌파",CL:"중도좌",C:"중도",CR:"중도우",R:"우파",U:"미분류"};
+const BC={L:"b-L",CL:"b-CL",C:"b-C",CR:"b-CR",R:"b-R",U:"b-U"};
+const SN={
+  "bbc.co.uk":"BBC","bbc.com":"BBC","cnn.com":"CNN","foxnews.com":"Fox","cnbc.com":"CNBC",
+  "reuters.com":"Reuters","theguardian.com":"Guardian","nytimes.com":"NYT","techcrunch.com":"TC",
+  "ft.com":"FT","bloomberg.com":"Bloomberg","wsj.com":"WSJ","apnews.com":"AP",
+  "theverge.com":"Verge","wired.com":"Wired","washingtonpost.com":"WaPo","politico.com":"Politico",
+  "axios.com":"Axios","thehill.com":"Hill","npr.org":"NPR","aljazeera.com":"AlJ",
+  "marketwatch.com":"MktWatch","businessinsider.com":"BI","forbes.com":"Forbes","economist.com":"Economist","barrons.com":"Barrons",
+};
+const SC={
+  reuters:"#c84b0f",bloomberg:"#1463ff",cnbc:"#0033a0",wsj:"#0274b6",ft:"#e05c00",bbc:"#b80000",
+  cnn:"#cc0000",fox:"#003399",guardian:"#052962",nyt:"#111",tc:"#0f9d5a",verge:"#e00060",
+  wired:"#333",wapo:"#333",politico:"#003366",axios:"#ff4d00",hill:"#003366",npr:"#3a7fc1",
+  forbes:"#1a1a1a",bi:"#1a3e72",economist:"#d0021b",barrons:"#1c1c1c",mktwatch:"#1b3068",
+};
+const PRIO=new Set(["cnbc.com","bloomberg.com","reuters.com","ft.com","wsj.com","apnews.com","marketwatch.com","businessinsider.com","forbes.com","economist.com","barrons.com"]);
+const EXCL=new Set(["anthropic.com","openai.com","deepmind.google","huggingface.co","github.com","gitlab.com"]);
+const FIN_KW=["stock","market","nasdaq","dow","s&p","shares","equity","earnings","ipo","rally","selloff","wall street","etf","fund","bond","yield","economy","inflation","gdp","recession","federal reserve","interest rate","unemployment","jobs","cpi","treasury","deficit","monetary","trade","tariff","sanction","dollar","oil","crude","opec","energy","bank","fed ","quarter","revenue","profit","acquisition","merger","invest","hedge","portfolio","dividend","valuation","crypto","bitcoin","ethereum","finance","financial","economic","analyst","forecast"];
+const CATS=[
+  {id:"all",label:"전체"},
+  {id:"fin",label:"시장·증시",kw:["stock","market","nasdaq","dow","s&p","shares","equity","earnings","ipo","rally","selloff","trading","wall street","etf","bond","yield"]},
+  {id:"eco",label:"경제",kw:["economy","inflation","gdp","recession","federal reserve","interest rate","unemployment","jobs","cpi","treasury","deficit","monetary"]},
+  {id:"biz",label:"기업",kw:["company","ceo","revenue","profit","acquisition","merger","quarterly","apple","tesla","amazon","google","microsoft","nvidia","meta"]},
+  {id:"tech",label:"AI·테크",kw:["artificial intelligence","ai ","openai","semiconductor","chip","startup","robot","data center","llm","chatgpt"]},
+  {id:"world",label:"국제·정치",kw:["trump","iran","ukraine","war","military","china","taiwan","sanction","tariff","congress","election","nato","russia","israel","houthi","hormuz"]},
+];
+const YT_CHS=[
+  {handle:"mijooeun",     id:"UCNnwmqZOxSuOiF3_c7mAGWA",label:"미주은",                 sub:"미국주식 투자"},
+  {handle:"orlandocampus",id:"UCwSSqi-s0wcH6pJbH3YPZqQ",label:"올랜도 캠퍼스",           sub:"미국주식 30년"},
+  {handle:"futuresnow",   id:"UC_JJ_NhRqPKcIOj5Ko3W_3w",label:"오선의 미국 증시 라이브",sub:"평일 라이브 방송"},
+];
+const STOP=new Set("a an the be is are was were have has had do does did will would could should may might can this that these those with into after before during from about for of in on at to by who what which when where how just also more most some other than then very been their them they she he it we you your me my its says said get let new".split(" "));
+const HN_URL="https://hacker-news.firebaseio.com/v0";
+
+/* ════════════════════════════════════
+   2. 앱 상태
+════════════════════════════════════ */
+let allArts=[],analysisCache={},ytCache={},activeCat="all",currentArts=[],cdTimer=null;
+let geminiKey=localStorage.getItem("nb_gemini")||"";
+let claudeKey=localStorage.getItem("nb_claude")||"";
+
+/* ════════════════════════════════════
+   3. 유틸리티 함수
+════════════════════════════════════ */
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ago(u){const m=Math.floor((Date.now()/1000-u)/60);if(m<1)return"방금";if(m<60)return m+"분";const h=Math.floor(m/60);if(h<24)return h+"시간";return Math.floor(h/24)+"일";}
+function fdt(u){return new Date(u*1000).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function tok(t){return t.toLowerCase().split(/\W+/).filter(w=>w.length>2&&!STOP.has(w));}
+function dom(url){try{return new URL(url).hostname.replace("www.","")}catch{return "";}}
+function sname(d){if(!d)return"News";const m=d.replace("www.","");for(const[k,v]of Object.entries(SN))if(m.includes(k.split(".")[0]))return v;const p=m.split(".");return p.length>=2?p[p.length-2].charAt(0).toUpperCase()+p[p.length-2].slice(1):m;}
+function scol(d){const n=sname(d).toLowerCase();for(const[k,v]of Object.entries(SC))if(n.includes(k))return v;return"#607080";}
+function pill(d){return`<span class="pill" style="background:${scol(d)}">${esc(sname(d))}</span>`;}
+function bias(d){if(!d)return"U";const m=d.replace("www.","");for(const[k,v]of Object.entries(BIAS))if(m.includes(k))return v;return"U";}
+function bbadge(b){return`<span class="bdg ${BC[b]||"b-U"}">${BL[b]||"미분류"}</span>`;}
+function setP(v){document.getElementById("pfill").style.width=v+"%";}
+function setPulse(s,msg){const d=document.getElementById("dot");d.className="dot"+(s==="L"?" L":s==="E"?" E":"");if(s==="ok")d.style.background="#22c55e";document.getElementById("stxt").textContent=msg;}
+function getCat(a){const t=(a.title+" "+(a.snip||"")).toLowerCase();let best="all",score=0;for(const c of CATS.filter(x=>x.kw)){const s=c.kw.filter(k=>t.includes(k)).length;if(s>score){score=s;best=c.id;}}return score>=2?best:"all";}
+function isPrio(a){return PRIO.has(a.domain);}
+function isMob(){return window.innerWidth<700;}
+function md(t){return(t||"").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\n\n/g,'</p><p style="margin-top:9px">').replace(/\n/g,"<br>");}
+function hasFin(a){const t=(a.title+" "+(a.snip||"")).toLowerCase();return FIN_KW.some(k=>t.includes(k));}
+function sklHtml(){let h="";for(let i=0;i<8;i++){h+=`<div style="padding:12px 0;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:6px;margin-bottom:7px"><span class="sk" style="width:48px;height:13px"></span><span class="sk" style="width:30px;height:13px"></span></div><span class="sk" style="width:${60+Math.random()*32}%;height:14px;margin-bottom:5px"></span><span class="sk" style="width:${40+Math.random()*40}%;height:11px"></span></div>`;}return h;}
+
+/* ════════════════════════════════════
+   4. 번역 (iOS 호환 타임아웃)
+════════════════════════════════════ */
+function tl(text,ms){
+  if(!text||text.trim().length<5)return Promise.resolve(null);
+  ms=ms||2500;
+  return new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve(null),ms);
+    fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=${encodeURIComponent(text.slice(0,280))}`)
+      .then(r=>r.ok?r.json():null)
+      .then(d=>{clearTimeout(timer);if(!d){resolve(null);return;}const res=(d[0]||[]).map(x=>x[0]).join("")||null;resolve(res&&res!==text?res:null);})
+      .catch(()=>{clearTimeout(timer);resolve(null);});
+  });
+}
+
+/* ════════════════════════════════════
+   5. 가격
+════════════════════════════════════ */
+function loadPrices(){
+  fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true")
+    .then(r=>r.json()).then(d=>{
+      const chg=c=>c==null?"":(c>=0?`<span class="pc pup">+${c.toFixed(2)}%</span>`:`<span class="pc pdn">${c.toFixed(2)}%</span>`);
+      const now=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+      document.getElementById("priceBar").innerHTML=
+        `<div class="pb2"><span class="pn">BTC</span><span class="pv">$${d.bitcoin.usd.toLocaleString()}</span>${chg(d.bitcoin.usd_24h_change)}</div>`+
+        `<div class="pb2"><span class="pn">ETH</span><span class="pv">$${d.ethereum.usd.toLocaleString()}</span>${chg(d.ethereum.usd_24h_change)}</div>`+
+        `<span style="font-size:10px;color:var(--tx3);align-self:center">${now}</span>`;
+    }).catch(()=>{});
+}
+
+/* ════════════════════════════════════
+   6. AI API (Gemini 우선, Claude 폴백)
+════════════════════════════════════ */
+function callGemini(prompt){
+  if(!geminiKey)return Promise.resolve(null);
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:900,temperature:0.3}}),
+  }).then(r=>{
+    if(!r.ok)return r.json().then(e=>{
+      const msg=(e.error?.message)||"";
+      if(r.status===400&&msg.includes("API_KEY"))throw new Error("GEMINI_KEY_INVALID");
+      if(r.status===429)throw new Error("GEMINI_QUOTA");
+      throw new Error("Gemini "+r.status);
+    });
+    return r.json();
+  }).then(d=>{
+    // Gemini 응답 구조: candidates[0].content.parts[0].text
+    const text=d?.candidates?.[0]?.content?.parts?.[0]?.text||"";
+    if(!text)throw new Error("EMPTY_RESPONSE");
+    return text;
+  });
+}
+
+function callClaude(prompt){
+  if(!claudeKey)return Promise.resolve(null);
+  return fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":claudeKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:900,messages:[{role:"user",content:prompt}]}),
+  }).then(r=>{
+    if(!r.ok)return r.json().then(e=>{
+      const msg=(e.error?.message)||"";
+      if(msg.includes("credit")||msg.includes("balance")||r.status===402)throw new Error("CLAUDE_CREDIT");
+      if(r.status===401)throw new Error("CLAUDE_KEY_INVALID");
+      throw new Error("Claude "+r.status);
+    });
+    return r.json();
+  }).then(d=>d.content?.[0]?.text||"");
+}
+
+function callAI(prompt){
+  if(geminiKey){
+    return callGemini(prompt).catch(e=>{
+      if(e.message==="GEMINI_KEY_INVALID"||e.message==="GEMINI_QUOTA")throw e;
+      // 다른 오류면 Claude로 폴백
+      return claudeKey?callClaude(prompt):null;
+    });
+  }
+  if(claudeKey)return callClaude(prompt);
+  return Promise.resolve(null);
+}
+
+function aiErrHtml(e){
+  if(e.message==="CLAUDE_CREDIT")return`<div class="cerr ora">💳 Claude API 크레딧 부족<br><small>충전: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com → Billing</a></small></div>`;
+  if(e.message==="GEMINI_KEY_INVALID")return`<div class="cerr red">🔑 Gemini API 키가 유효하지 않습니다. 키를 다시 확인해주세요.</div>`;
+  if(e.message==="GEMINI_QUOTA")return`<div class="cerr ora">⏱ Gemini 하루 사용량 초과. 내일 다시 시도해주세요.</div>`;
+  return`<div class="cerr red">${esc(e.message)}</div>`;
+}
+
+/* ════════════════════════════════════
+   7. 서버 API (배포 후 작동)
+════════════════════════════════════ */
+function fetchCNBCServer(){
+  return fetch("/api/cnbc").then(r=>r.ok?r.json():{articles:[]}).then(d=>d.articles||[]).catch(()=>[]);
+}
+
+function fetchYtServer(handle){
+  return fetch("/api/youtube?handle="+handle).then(r=>r.ok?r.json():null).catch(()=>null);
+}
+
+/* ════════════════════════════════════
+   8. 뉴스 소스
+════════════════════════════════════ */
+function fetchHNAlgolia(){
+  const queries=["cnbc bloomberg reuters","stock market earnings fed","economy inflation recession","iran oil hormuz","trump tariff trade"];
+  const since=Math.floor(Date.now()/1000)-86400;
+  return Promise.allSettled(
+    queries.map(q=>fetch(`https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(q)}&numericFilters=created_at_i>${since}&hitsPerPage=15`).then(r=>r.json()).catch(()=>({hits:[]})))
+  ).then(results=>{
+    const seen=new Set(),arts=[];
+    for(const res of results){
+      if(res.status!=="fulfilled")continue;
+      for(const h of(res.value?.hits||[])){
+        if(!h.url||!h.title)continue;
+        const k=h.url.replace(/[?#].*/,"").slice(0,80).toLowerCase();
+        if(seen.has(k))continue;seen.add(k);
+        arts.push({title:h.title,link:h.url,domain:dom(h.url),snip:"",utc:h.created_at_i||0,score:h.points||0,hnUrl:`https://news.ycombinator.com/item?id=${h.objectID}`});
+      }
+    }
+    return arts;
+  });
+}
+
+function fetchHNTop(){
+  return fetch(`${HN_URL}/topstories.json`).then(r=>r.json()).then(async ids=>{
+    const arts=[];
+    for(let i=0;i<Math.min(ids.length,80);i+=12){
+      const batch=await Promise.allSettled(ids.slice(i,i+12).map(id=>fetch(`${HN_URL}/item/${id}.json`).then(r=>r.json()).catch(()=>null)));
+      batch.forEach(r=>{if(r.status==="fulfilled"&&r.value?.url&&r.value?.title){const it=r.value;arts.push({title:it.title,link:it.url,domain:dom(it.url),snip:"",utc:it.time||0,score:it.score||0,hnUrl:`https://news.ycombinator.com/item?id=${it.id}`});}});
+      await sleep(60);
+    }
+    return arts;
+  }).catch(()=>[]);
+}
+
+function fetchGuardian(){
+  const secs=[{s:"business",n:5},{s:"world",n:3},{s:"us-news",n:3},{s:"technology",n:2}];
+  return Promise.allSettled(secs.map(({s,n})=>
+    fetch(`https://content.guardianapis.com/${s}?page-size=${n}&order-by=newest&show-fields=trailText&api-key=test`).then(r=>r.json()).then(d=>(d.response?.results||[]).map(it=>({title:it.webTitle||"",link:it.webUrl||"",domain:"theguardian.com",snip:it.fields?.trailText||"",utc:it.webPublicationDate?new Date(it.webPublicationDate).getTime()/1000:0,score:0})).filter(a=>a.title&&a.link&&a.utc>0)).catch(()=>[])
+  )).then(results=>results.flatMap(r=>r.status==="fulfilled"?r.value:[]));
+}
+
+/* ════════════════════════════════════
+   9. 크로스체크
+════════════════════════════════════ */
+function findXrefs(art){
+  const myTok=new Set(tok(art.title));
+  if(myTok.size<2)return[];
+  return allArts.filter(a=>a.link!==art.link&&a.domain!==art.domain).map(a=>({a,s:tok(a.title).filter(w=>myTok.has(w)).length})).filter(x=>x.s>=2).sort((a,b)=>b.s-a.s).slice(0,5).map(({a})=>({title:a.title,ko:a.tko||null,link:a.link,src:sname(a.domain),domain:a.domain,b:bias(a.domain)}));
+}
+
+/* ════════════════════════════════════
+   10. 카테고리 칩
+════════════════════════════════════ */
+function renderChips(){
+  const counts={all:allArts.length};
+  allArts.forEach(a=>{const c=getCat(a);counts[c]=(counts[c]||0)+1;});
+  document.getElementById("chipsEl").innerHTML=CATS.filter(c=>c.id==="all"||counts[c.id]>0).map(c=>`<button class="chip${activeCat===c.id?" on":""}" onclick="pickCat('${c.id}')">${c.label}<span class="n">${counts[c.id]||0}</span></button>`).join("");
+  document.getElementById("chipsBar").style.display="block";
+}
+function pickCat(cat){activeCat=cat;renderChips();const arts=cat==="all"?allArts:allArts.filter(a=>getCat(a)===cat);currentArts=arts;renderList(arts);}
+
+/* ════════════════════════════════════
+   11. 뉴스 목록 렌더
+════════════════════════════════════ */
+function renderList(arts){
+  if(!arts.length){document.getElementById("listCol").innerHTML='<div style="padding:20px;color:var(--tx3)">금융·경제 기사가 없습니다</div>';return;}
+  const sorted=[...arts.filter(isPrio),...arts.filter(a=>!isPrio(a))];
+  document.getElementById("listCol").innerHTML=sorted.map((a,i)=>
+    `<div class="art${i===0?" sel":""}" id="ai${i}" onclick="pickArt(${i},currentArts)" style="animation-delay:${Math.min(i*.025,.5)}s">
+      <div class="art-top">${isPrio(a)?'<span class="star">★</span>':""}${pill(a.domain)}${bbadge(bias(a.domain))}<span class="ts">${ago(a.utc)}</span></div>
+      <div class="at">${esc(a.tko||a.title)}</div>
+      ${a.tko?`<div class="ao">${esc(a.title)}</div>`:""}
+    </div>`
+  ).join("");
+}
+
+/* ════════════════════════════════════
+   12. 상세 패널
+════════════════════════════════════ */
+function buildDetail(a,xrefs,cached){
+  const b=bias(a.domain);
+  const xHtml=xrefs.length
+    ?`<div class="xbox"><div class="xbox-hd">🌐 타 매체 크로스체크 · Ground.news 방식</div>${xrefs.map(r=>`<div class="xrow">${bbadge(r.b)}<div class="xtxt"><div class="xtit"><a href="${esc(r.link)}" target="_blank">${esc(r.ko||r.title)}</a></div><div class="xsrc">${esc(r.src)}</div></div></div>`).join("")}</div>`
+    :"";
+  const hasAI=geminiKey||claudeKey;
+  const aiContent=cached?cached
+    :hasAI?'<div class="spr"><div class="sp"></div>AI 분석 생성 중...</div>'
+    :`<div style="font-size:12px;color:var(--tx3)">🆓 하단에 무료 Gemini API 키를 입력하면 분석이 활성화됩니다<br><small><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#16a34a">aistudio.google.com → 무료 발급</a></small></div>`;
+  return `<div class="dm">${pill(a.domain)}${bbadge(b)}<span class="ts">${fdt(a.utc)} · ${ago(a.utc)}</span></div>
+    <div class="dt">${esc(a.tko||a.title)}</div>
+    ${a.tko?`<div class="do">${esc(a.title)}</div>`:""}
+    ${a.snip?`<div class="ds">${esc(a.snip)}</div>`:""}
+    ${xHtml}
+    <div class="cbox">
+      <div class="cbox-hd"><span style="font-size:15px">🤖</span><span class="cbox-lbl">AI 분석 · 경제 전망</span></div>
+      <div id="claudeBody"><div class="cbox-body"><p>${aiContent}</p></div></div>
+    </div>
+    <div class="dl"><a href="${esc(a.link)}" target="_blank">원문 →</a>${a.hnUrl?`<a href="${esc(a.hnUrl)}" target="_blank" style="color:var(--tx3)">HN →</a>`:""}</div>`;
+}
+
+function pickArt(idx,arts){
+  if(!arts||!arts[idx])return;
+  currentArts=arts;
+  const sorted=[...arts.filter(isPrio),...arts.filter(a=>!isPrio(a))];
+  const a=sorted[idx];if(!a)return;
+  document.querySelectorAll(".art").forEach(el=>el.classList.remove("sel"));
+  const card=document.getElementById("ai"+idx);if(card)card.classList.add("sel");
+  const xrefs=findXrefs(a);
+  const key=a.link.slice(-70);
+  const cached=analysisCache[key];
+  const html=buildDetail(a,xrefs,cached);
+  if(isMob()){document.getElementById("mobIn").innerHTML=`<div class="mob-back" onclick="closeMob()">‹ 목록으로</div>`+html;document.getElementById("mobOv").classList.add("open");document.getElementById("mobIn").scrollTop=0;}
+  else{document.getElementById("detailCol").innerHTML=html;}
+  if(!cached&&(geminiKey||claudeKey))runAnalysis(key,a,xrefs);
+}
+function closeMob(){document.getElementById("mobOv").classList.remove("open");}
+
+async function runAnalysis(key,a,xrefs){
+  const xTxt=xrefs.length?"\n\n타 매체 보도:\n"+xrefs.map(r=>`- [${BL[r.b]||r.b}] ${r.src}: ${r.title}`).join("\n"):"";
+  const prompt=`국제 경제·금융 전문 애널리스트로서 다음 기사를 분석해주세요.\n\n제목: ${a.tko||a.title}\n원문: ${a.title}\n요약: ${a.snip||"없음"}${xTxt}\n\n**핵심 내용** (2-3문장)\n\n**다양한 시각** (찬반·관점 차이)\n\n**경제·투자 전망** (단기·중장기 영향)\n\n한국어 작성. 각 3-4문장.`;
+  try{
+    const text=await callAI(prompt);
+    analysisCache[key]=text?`<div class="cbox-body"><p>${md(text)}</p></div>`:'<div class="cerr gray">분석 응답 없음</div>';
+  }catch(e){analysisCache[key]=aiErrHtml(e);}
+  const box=document.getElementById("claudeBody");if(box)box.innerHTML=analysisCache[key]||"";
+}
+
+/* ════════════════════════════════════
+   13. 메인 뉴스 로드
+════════════════════════════════════ */
+async function loadAll(){
+  allArts=[];analysisCache={};activeCat="all";
+  document.getElementById("sbWrap").style.display="block";
+  document.getElementById("chipsBar").style.display="none";
+  document.getElementById("newsSection").style.display="none";
+  setP(0);setPulse("L","CNBC · 뉴스 수집 중...");
+  document.getElementById("listCol").innerHTML=sklHtml();
+  document.getElementById("newsSection").style.display="block";
+
+  // CNBC (서버) + HN Algolia 병렬 수집
+  const [cnbcRes,hnRes]=await Promise.allSettled([fetchCNBCServer(),fetchHNAlgolia()]);
+  const cnbcArts=cnbcRes.status==="fulfilled"?cnbcRes.value:[];
+  const hnFinArts=hnRes.status==="fulfilled"?hnRes.value:[];
+  setP(35);setPulse("L",`CNBC ${cnbcArts.length}건 · HN ${hnFinArts.length}건 · Guardian 수집 중...`);
+
+  // Guardian (비즈니스 섹션 위주)
+  const gArts=await fetchGuardian().catch(()=>[]);
+  setP(55);
+
+  // HN 상위 (금융 필터 적용, 폴백)
+  const hnTopRaw=await fetchHNTop().catch(()=>[]);
+  const hnTopArts=hnTopRaw.filter(a=>isPrio(a)||hasFin(a)).slice(0,40);
+  setP(65);
+
+  // 합치기 + 중복 제거
+  const seen=new Set();
+  const raw=[...cnbcArts,...hnFinArts,...hnTopArts,...gArts].filter(a=>{
+    if(!a.link||!a.title)return false;
+    // 순수 기술 기업 도메인 제외 (금융 키워드 없으면)
+    if(EXCL.has(a.domain)&&!hasFin(a))return false;
+    const k=a.link.replace(/[?#].*/,"").slice(0,80).toLowerCase();
+    if(seen.has(k))return false;seen.add(k);return true;
+  });
+
+  // 정렬: CNBC/Bloomberg 등 금융매체 ★ 먼저
+  allArts=raw.sort((a,b)=>{
+    const pa=isPrio(a)?1:0,pb=isPrio(b)?1:0;
+    if(pa!==pb)return pb-pa;
+    return(b.score||0)-(a.score||0)||b.utc-a.utc;
+  });
+
+  if(!allArts.length){setPulse("E","수집 실패");document.getElementById("listCol").innerHTML='<div style="padding:20px;color:#ef4444">뉴스를 불러오지 못했습니다. 새로고침해주세요.</div>';return;}
+
+  renderChips();currentArts=allArts;renderList(allArts);
+  if(!isMob())pickArt(0,allArts);
+  setP(70);setPulse("L","번역 중...");
+
+  // 번역 (15초 제한)
+  const deadline=Date.now()+15000;
+  const toTl=allArts.filter(a=>!a.tko&&a.title).slice(0,15);
+  for(let i=0;i<toTl.length;i++){
+    if(Date.now()>deadline)break;
+    const a=toTl[i];const ko=await tl(a.title,2000);if(ko)a.tko=ko;
+    if(i===6||i===12){renderList(activeCat==="all"?allArts:allArts.filter(a=>getCat(a)===activeCat));}
+    setP(70+Math.round(((i+1)/toTl.length)*25));
+  }
+
+  setP(100);
+  const prio=allArts.filter(isPrio).length;
+  const now=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+  setPulse("ok",`★${prio} CNBC·Bloomberg·Reuters 포함 · 전체 ${allArts.length}건 · ${now}`);
+  renderChips();renderList(activeCat==="all"?allArts:allArts.filter(a=>getCat(a)===activeCat));
+  startCD();
+}
+
+/* ════════════════════════════════════
+   14. YouTube 로드
+════════════════════════════════════ */
+async function loadYoutube(){
+  const cont=document.getElementById("ytContent");
+  cont.innerHTML=`<div class="spr" style="justify-content:center;padding:24px"><div class="sp"></div>YouTube 채널 수집 중...</div>`;
+
+  // 서버 API 사용 (배포 환경) 또는 직접 RSS
+  const results=await Promise.allSettled(YT_CHS.map(ch=>fetchYtServer(ch.handle).then(d=>{
+    if(d&&Array.isArray(d.videos))return d;
+    return fetchYtDirect(ch);
+  })));
+
+  let html="";
+  for(let i=0;i<YT_CHS.length;i++){
+    const ch=YT_CHS[i];
+    const data=results[i].status==="fulfilled"?results[i].value:{videos:[],error:"오류",channelName:ch.label,handle:ch.handle};
+    const vids=data.videos||[];
+    const chName=data.channelName||ch.label;
+
+    html+=`<div class="yt-card">
+      <div class="yt-ch-hd">
+        <div class="yt-ico">▶</div>
+        <div style="flex:1"><div class="yt-cn">${esc(chName)}</div><div class="yt-cs">@${ch.handle}${ch.sub?" · "+ch.sub:""}</div></div>
+        <a href="https://youtube.com/@${ch.handle}/videos" target="_blank" style="font-size:11px;color:var(--lk);flex-shrink:0">채널 →</a>
+      </div>`;
+
+    if(!vids.length){
+      html+=`<div class="yt-novid">
+        ${data.error?`⚠️ ${esc(data.error)}`:"⏰ 최근 48시간 내 새 영상 없음"}
+        ${data.latestPublished?`<div style="margin-top:4px;font-size:10px;color:var(--tx3)">최근 업로드: ${new Date(data.latestPublished).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</div>`:""}
+        <a href="https://youtube.com/@${ch.handle}/videos" target="_blank" class="yt-sbtn" style="margin-top:10px">채널에서 직접 확인 →</a>
+      </div>`;
+    } else {
+      vids.forEach((v,vi)=>{
+        const key=`yt_${ch.handle}_${vi}`;
+        const diffH=Math.floor((Date.now()-v.publishedMs)/3600000);
+        const timeAgo=diffH<1?"방금":diffH<24?diffH+"시간 전":Math.floor(diffH/24)+"일 전";
+        const isNew=v.publishedMs>Date.now()-12*3600000;
+        const q=encodeURIComponent(v.title.slice(0,60));
+        html+=`<div class="yt-vid">
+          <div class="yt-3">
+            <div class="yt-col">
+              <div class="yt-ch ytc1">📹 영상 요약</div>
+              ${v.thumbnail?`<a href="${esc(v.link)}" target="_blank"><img class="yt-thumb" src="${esc(v.thumbnail)}" loading="lazy"></a>`:""}
+              <div class="yt-vt"><a href="${esc(v.link)}" target="_blank">${esc(v.title)}</a></div>
+              <div class="yt-vm">${timeAgo}${isNew?`<span class="nb">NEW</span>`:""}</div>
+              <div class="yt-txt" id="ys${key}">${v.description?esc(v.description.slice(0,280))+"...":`<div class="spr"><div class="sp"></div>...</div>`}</div>
+            </div>
+            <div class="yt-col">
+              <div class="yt-ch ytc2">🌐 웹 검색 의견</div>
+              <div class="yt-txt">
+                <a href="https://www.google.com/search?q=${q}&tbm=nws&tbs=qdr:w" target="_blank" class="yt-sbtn g">Google 뉴스 검색 →</a>
+                <a href="https://www.reddit.com/search/?q=${q}&sort=hot&t=week" target="_blank" class="yt-sbtn r">Reddit 검색 →</a>
+                <a href="https://twitter.com/search?q=${q}&f=live" target="_blank" class="yt-sbtn x">X(Twitter) 검색 →</a>
+              </div>
+            </div>
+            <div class="yt-col">
+              <div class="yt-ch ytc3">🤖 종합 고찰</div>
+              <div class="yt-txt" id="ya${key}">${(geminiKey||claudeKey)?'<div class="spr"><div class="sp"></div>분석 중...</div>':`<div style="font-size:11px;color:var(--tx3)">🆓 Gemini API 키 입력 시 분석 제공</div>`}</div>
+            </div>
+          </div>
+        </div>`;
+        if(geminiKey||claudeKey)runYtAnalysis(key,v,chName);
+      });
+    }
+    html+="</div>";
+  }
+  cont.innerHTML=html;
+}
+
+// YouTube RSS 직접 시도 (폴백)
+async function fetchYtDirect(ch){
+  const proxies=[
+    `https://api.allorigins.win/raw?url=${encodeURIComponent("https://www.youtube.com/feeds/videos.xml?channel_id="+ch.id)}`,
+    `https://corsproxy.io/?${encodeURIComponent("https://www.youtube.com/feeds/videos.xml?channel_id="+ch.id)}`,
+  ];
+  for(const url of proxies){
+    try{
+      const res=await new Promise((ok,ng)=>{const t=setTimeout(()=>ng(new Error("timeout")),10000);fetch(url).then(r=>{clearTimeout(t);ok(r);}).catch(e=>{clearTimeout(t);ng(e);});});
+      if(!res.ok)continue;
+      const xml=await res.text();
+      if(!xml.includes("<entry>"))continue;
+      return parseYtRSS(xml,ch.label,ch.handle);
+    }catch{}
+  }
+  return{videos:[],error:"RSS 로드 실패",channelName:ch.label,handle:ch.handle};
+}
+
+function parseYtRSS(xml,label,handle){
+  const tv=(s,t)=>{const m=s.match(new RegExp(`<(?:\\w+:)?${t}[^>]*>([\\s\\S]*?)</(?:\\w+:)?${t}>`));return m?m[1].replace(/<[^>]+>/g,"").trim():"";};
+  const av=(s,t,a)=>{const m=s.match(new RegExp(`<(?:\\w+:)?${t}[^>]* ${a}="([^"]*)"`));return m?m[1]:"";};
+  const channelName=(xml.match(/<author>\s*<n>([^<]+)<\/name>/)||[])[1]?.trim()||label;
+  const all=[];const re=/<entry>([\s\S]*?)<\/entry>/g;let m;
+  while((m=re.exec(xml))!==null){
+    const e=m[1],vid=tv(e,"videoId"),title=tv(e,"title");
+    if(!vid||!title)continue;
+    const pub=tv(e,"published");
+    all.push({videoId:vid,title,published:pub,publishedMs:pub?new Date(pub).getTime():0,description:(e.match(/<media:description>([\s\S]*?)<\/media:description>/)||[])[1]?.trim().slice(0,600)||"",thumbnail:av(e,"thumbnail","url"),link:"https://www.youtube.com/watch?v="+vid});
+  }
+  const now=Date.now(),wd=all.filter(v=>v.publishedMs>0);
+  const v12=wd.filter(v=>v.publishedMs>now-12*3600000),v24=wd.filter(v=>v.publishedMs>now-24*3600000),v48=wd.filter(v=>v.publishedMs>now-48*3600000);
+  const videos=v12.length>0?v12:v24.length>0?v24:v48.length>0?v48.slice(0,2):all.slice(0,2);
+  return{videos,within12h:v12.length,channelName,handle,totalInFeed:all.length,latestPublished:all[0]?.published||null};
+}
+
+async function runYtAnalysis(key,v,chName){
+  const anlEl=document.getElementById("ya"+key);
+  if(ytCache[key]){if(anlEl)anlEl.innerHTML=ytCache[key];return;}
+  const prompt=`미국주식·경제 전문가로서 아래 유튜브 영상을 분석해주세요.\n\n채널: ${chName}\n제목: ${v.title}\n내용: ${v.description||"(설명 없음)"}\n\n**영상 핵심 요약** (주요 내용 2-3문장)\n\n**다양한 시각** (투자자·전문가들의 다양한 관점 2-3문장)\n\n**종합 고찰** (투자 시사점 2-3문장)\n\n한국어 작성.`;
+  try{
+    const text=await callAI(prompt);
+    ytCache[key]=text?`<p style="font-size:12px;line-height:1.6;color:var(--tx2)">${md(text)}</p>`:'<div class="cerr gray">분석 응답 없음</div>';
+  }catch(e){ytCache[key]=aiErrHtml(e);}
+  if(anlEl)anlEl.innerHTML=ytCache[key]||"";
+}
+
+/* ════════════════════════════════════
+   15. 탭 / 자동 갱신
+════════════════════════════════════ */
+function switchTab(tab){
+  document.getElementById("tb-news").classList.toggle("on",tab==="news");
+  document.getElementById("tb-yt").classList.toggle("on",tab==="yt");
+  document.getElementById("newsSection").style.display=tab==="news"?"block":"none";
+  document.getElementById("ytSection").style.display=tab==="yt"?"block":"none";
+  document.getElementById("chipsBar").style.display=tab==="news"&&allArts.length?"block":"none";
+  document.getElementById("sbWrap").style.display=tab==="news"?"block":"none";
+  if(tab==="yt")loadYoutube();
+  else if(!allArts.length)loadAll();
+}
+function reloadAll(){clearInterval(cdTimer);allArts=[];analysisCache={};ytCache={};loadAll();loadPrices();}
+function startCD(){clearInterval(cdTimer);const end=Date.now()+30*60*1000;cdTimer=setInterval(()=>{const l=Math.max(0,Math.ceil((end-Date.now())/60000));document.getElementById("cdtxt").textContent=l>0?`${l}분 후 갱신`:"";if(Date.now()>=end){clearInterval(cdTimer);reloadAll();}},20000);}
+
+/* ════════════════════════════════════
+   16. API 키 관리
+════════════════════════════════════ */
+function initKeys(){
+  if(geminiKey){document.getElementById("geminiInp").value=geminiKey;document.getElementById("geminiOk").textContent="✅ Gemini 키 저장됨 · 무료 분석 활성화";document.getElementById("geminiOk").style.color="#22c55e";}
+  if(claudeKey){document.getElementById("claudeInp").value=claudeKey;document.getElementById("claudeOk").textContent="✅ Claude 키 저장됨";document.getElementById("claudeOk").style.color="#22c55e";}
+}
+function saveGeminiKey(){
+  const k=document.getElementById("geminiInp").value.trim();
+  if(!k){alert("Gemini API 키를 입력해주세요 (AIzaSy...)");return;}
+  if(!k.startsWith("AIza")){alert("올바른 Gemini 키 형식이 아닙니다 (AIzaSy... 형태)");return;}
+  geminiKey=k;localStorage.setItem("nb_gemini",k);
+  document.getElementById("geminiOk").textContent="✅ Gemini 키 저장됨 · 무료 분석 활성화";
+  document.getElementById("geminiOk").style.color="#22c55e";
+  analysisCache={};ytCache={};
+  const sel=document.querySelector(".art.sel");if(sel){const idx=parseInt(sel.id.replace("ai",""));if(!isNaN(idx))pickArt(idx,currentArts);}
+}
+function saveClaudeKey(){
+  const k=document.getElementById("claudeInp").value.trim();
+  if(!k){alert("Claude API 키를 입력해주세요");return;}
+  if(!k.startsWith("sk-")){alert("올바른 Claude 키 형식이 아닙니다 (sk- 로 시작)");return;}
+  claudeKey=k;localStorage.setItem("nb_claude",k);
+  document.getElementById("claudeOk").textContent="✅ Claude 키 저장됨";
+  document.getElementById("claudeOk").style.color="#22c55e";
+  analysisCache={};ytCache={};
+}
+
+/* ════════════════════════════════════
+   17. 초기화
+════════════════════════════════════ */
+document.getElementById("mdate").textContent=
+  new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"})+
+  " · "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+initKeys();
+loadPrices();
+loadAll();
+</script>
+</body>
+</html>
